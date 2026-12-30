@@ -2,11 +2,14 @@ from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from database import SessionLocal
+from database import get_db
+from routers import users
 
 print("Running main.py...")
 
 app = FastAPI()
+
+app.include_router(users.router)
 
 
 @app.get("/")
@@ -22,15 +25,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-# Provide a database session for each request
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @app.get("/notes")
