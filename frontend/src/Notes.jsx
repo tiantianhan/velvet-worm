@@ -17,7 +17,7 @@ function App() {
         return response.json();
       })
       .then((data) => setNotes(data))
-  })
+  }, [])
 
   async function handleAddNote(){
     try {

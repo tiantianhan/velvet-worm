@@ -1,15 +1,11 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
-from sqlalchemy import text
-from database import get_db
-from routers import users
-
-print("Running main.py...")
+from routers import users, notes
 
 app = FastAPI()
 
 app.include_router(users.router)
+app.include_router(notes.router)
 
 
 @app.get("/")
@@ -25,32 +21,3 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.get("/notes")
-def get_notes(db: Session = Depends(get_db)):
-    result = db.execute(text("SELECT id, content, created_at FROM notes ORDER BY id"))
-
-    return [
-        {"id": row.id, "content": row.content, "created_at": row.created_at.isoformat()}
-        for row in result
-    ]
-
-
-@app.post("/notes")
-def add_note(db: Session = Depends(get_db)):
-    result = db.execute(
-        text(
-            "INSERT INTO notes (content) VALUES (:content) RETURNING id, content, created_at"
-        ),
-        {"content": "A velvet worm has many legs."},
-    )
-
-    row = result.fetchone()
-    db.commit()
-
-    return {
-        "id": row.id,
-        "content": row.content,
-        "created_at": row.created_at.isoformat(),
-    }
